@@ -1,0 +1,51 @@
+# Mantiene activo el proyecto gratuito de Supabase (se pausa tras 7 días sin uso)
+# y el propio repositorio (GitHub desactiva las tareas programadas tras 60 días sin cambios).
+name: Mantener activo
+
+on:
+  schedule:
+    - cron: "17 6 */2 * *"   # cada 2 días, 06:17 UTC
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/mantener-activo.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta a la base de datos de Supabase
+        run: |
+          set -e
+          URL="https://wbdqdhbegylebmfcycwk.supabase.co"
+          KEY="sb_publishable_FTikKwI3liz39YqMrB5FYQ_foYKWSfT"
+          for i in 1 2 3; do
+            CODE=$(curl -s -o resp.txt -w "%{http_code}" -X POST "$URL/rest/v1/rpc/es_del_club" \
+              -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
+            echo "Intento $i: HTTP $CODE - $(cat resp.txt)"
+            if [ "$CODE" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "Supabase no responde: puede estar pausado. Entra en supabase.com para reactivarlo."
+          exit 1
+
+  mantener-repo:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'push'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Marca de actividad mensual
+        run: |
+          HOY=$(date -u +%Y-%m-%d)
+          MES=$(date -u +%Y-%m)
+          if ! grep -q "$MES" actividad.txt 2>/dev/null; then
+            echo "Última revisión automática: $HOY" > actividad.txt
+            git config user.name "fornas-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add actividad.txt
+            git commit -m "Revisión automática $HOY"
+            git push
+          fi
