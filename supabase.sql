@@ -1,5 +1,5 @@
 -- Fornas Return's: pega todo esto en Supabase > SQL Editor y pulsa "Run".
--- ANTES cambia CAMBIA_ESTE_CODIGO (línea de abajo) por el código del club.
+-- Ya ejecutado en el proyecto. El código del club está en la tabla ajustes.
 
 create table if not exists public.ajustes (clave text primary key, valor text not null);
 alter table public.ajustes enable row level security;  -- sin permisos: nadie la lee desde la app
