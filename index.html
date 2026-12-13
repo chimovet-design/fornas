@@ -79,6 +79,7 @@ main{max-width:760px;margin:auto;padding:0 14px}
 <style>
 .gate{position:fixed;inset:0;z-index:30;background:#1b1813;color:#f1ebde;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .gate.off{display:none}.gate img{width:190px;border-radius:42px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.ios{margin-top:14px;max-width:320px;background:#2a261e;border:1px solid #4a4436;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;text-align:left;color:#f1ebde}.ios b{color:#e2be60}.ios ol{margin:6px 0 0;padding-left:20px}.ios svg{vertical-align:-3px}
 .gate small{display:block;margin-top:18px;color:#a99f8c;font-size:13px;max-width:300px}
 .gate h1{font:400 40px/1.05 Rye,Georgia,serif;color:var(--gold2);margin:14px 0 6px}
 .gate form{display:grid;gap:10px;width:min(320px,100%);margin-top:14px}
@@ -99,6 +100,7 @@ main{max-width:760px;margin:auto;padding:0 14px}
     <p class="err" id="gErr"></p>
   </form>
   <small id="gInst">Consejo: añádela a la pantalla de inicio para tenerla como una app más.</small>
+  <div class="ios" id="ios" hidden></div>
 </div>
 <main>
   <div class="tools"><button id="inv">Invitar por WhatsApp</button><button id="rec">Actualizar</button><button id="out">Salir</button></div>
@@ -346,6 +348,26 @@ let aviso=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefaul
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&sb)cargarEventos()});
 setInterval(()=>{if(!document.hidden&&sb)cargarEventos()},60000);
 
+
+/* ayuda para instalar en iPhone/iPad */
+{
+  const ua=navigator.userAgent||"";
+  const ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const instalada=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+  const interno=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Twitter|GSA\/|Claude/i.test(ua);
+  const safari=ios&&/Safari\//.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)&&!interno;
+  const share='<svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="#e2be60" stroke-width="1.8"><path d="M8 11V1M4.5 4.5 8 1l3.5 3.5"/><path d="M5 7H2v10h12V7h-3"/></svg>';
+  if(ios&&!instalada){
+    const b=$("ios");b.hidden=false;$("gInst").hidden=true;
+    const n=document.createElement("p");n.className="note";n.innerHTML='<b>iPhone:</b> para tenerla como app, ábrela en Safari y pulsa Compartir '+share+' → «Añadir a pantalla de inicio».';document.querySelector("main").prepend(n);
+    if(safari){
+      b.innerHTML='<b>Para tenerla como app en el iPhone:</b><ol><li>Pulsa el botón Compartir '+share+' de Safari (abajo, o arriba en iPad).</li><li>Baja y elige <b>«Añadir a pantalla de inicio»</b>.</li><li>Pulsa <b>«Añadir»</b>. Te saldrá el icono de Fornás.</li></ol>';
+    }else{
+      b.innerHTML='<b>Para instalarla en el iPhone, ábrela en Safari:</b><ol><li>Pulsa el menú de este navegador (los tres puntos o el icono '+share+').</li><li>Elige <b>«Abrir en Safari»</b> (o copia el enlace y pégalo en Safari).</li><li>En Safari: Compartir '+share+' → <b>«Añadir a pantalla de inicio»</b>.</li></ol><button type="button" id="cpy" style="margin-top:8px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid #e2be60;background:none;color:#e2be60;font-weight:700">Copiar enlace</button>';
+      $("cpy").onclick=async()=>{try{await navigator.clipboard.writeText("https://chimovet-design.github.io/fornas/");$("cpy").textContent="Enlace copiado"}catch(_){$("cpy").textContent="chimovet-design.github.io/fornas"}};
+    }
+  }
+}
 chips();render();
 (async()=>{const c=LS("fornas-codigo");if(c&&nombre()){try{await entrar(c)}catch(e){$("gErr").textContent=e.message}}})();
 }
