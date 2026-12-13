@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fornas Return's</title>
+<meta name="description" content="Diario compartido de un club para apuntar cada evento con su mascota o abanderado, el personaje de un retrato antiguo, y que aparece dentro de cada foto que se sube: fecha, hora, tipo de evento (almuerzo, comida, acto, reunión…), lugar, notas y fotos. La portada es un retrato antiguo en marco dorado y cada actividad lleva una viñeta de cómic del retrato con un bocadillo. Funciona como una app de móvil tipo cronología o bitácora.">
+<meta name="theme-color" content="#1b1813">
+<meta property="og:title" content="Fornas Return's">
+<meta property="og:description" content="El diario del club con el señor Fornás, nuestro abanderado.">
+<meta property="og:image" content="https://chimovet-design.github.io/fornas/og.jpg">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15130f);--card:light-dark(#fff,#211e18);--ink:light-dark(#1d1a14,#f1ebde);--mute:light-dark(#6b6355,#a99f8c);--line:light-dark(#e2dccf,#3a352b);--gold:#b8892a;--gold2:#e2be60;--ink2:#1b1813}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:var(--ink2);color:#f6efdf;overflow:hidden}
+.hero img{display:block;width:100%;height:min(62vh,640px);object-fit:cover;object-position:50% 12%;background:#e4e2dd}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(20,17,12,.92) 92%)}
+.hero .t{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:20px 18px 22px;max-width:1240px;margin:auto}
+.hero h1{font:400 clamp(40px,11vw,64px)/1.02 Rye,Georgia,serif;margin:0;color:var(--gold2);text-shadow:0 2px 0 #000}
+.hero p{margin:6px 0 0;font-size:17px;color:#e9dfc8}
+.hero .n{margin-top:10px;display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:#cfc3a6}
+.hero .n b{color:#fff;font-size:20px;margin-right:4px}
+</style>
+<header class="hero">
+  <img src="perfil.jpg" alt="Retrato del señor Fornás, abanderado del club">
+  <div class="t">
+    <h1>Fornas Return's</h1>
+    <p>El abanderado del club. Todo lo que hacemos, lo hacemos con el señor Fornás.</p>
+    <div class="n"><span><b id="nAct">0</b>eventos con Fornás</span><span><b id="nDias">0</b>días</span><span><b id="nFot">0</b>fotos</span></div>
+  </div>
+</header>
+
+<style>
+main{max-width:760px;margin:auto;padding:0 14px}
+.bar{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:9px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{width:100%;margin:6px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+.note{font-size:13px;color:var(--mute);margin:6px 2px}
+.day{margin:22px 0 8px;font-weight:800;font-size:15px;text-transform:none;color:var(--gold);border-bottom:2px solid var(--gold);padding-bottom:4px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px}
+.ev .med{width:72px;height:72px}
+.ev .med img{width:72px;height:72px;display:block}.ev .med.no img{filter:grayscale(1);opacity:.3}.con{display:block;font-size:11px;font-weight:800;color:var(--gold);text-align:center;margin-top:4px;line-height:1.2}
+.ev h3{margin:0;font-size:18px;line-height:1.25}
+.meta{font-size:14px;color:var(--mute);margin-top:2px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;color:#fff;margin-right:6px;vertical-align:1px}
+.bub{position:relative;background:light-dark(#fff8e4,#2d281d);border:2px solid var(--ink);border-radius:14px;padding:8px 11px;margin:10px 0 2px;font-style:italic;font-size:15px}
+.bub::before{content:"";position:absolute;left:-12px;top:12px;border:7px solid transparent;border-right-color:var(--ink)}
+.txt{margin:8px 0 0;white-space:pre-wrap}
+.ph{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.ph button{padding:0;border:0;background:none;cursor:pointer;aspect-ratio:1;border-radius:10px;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.act{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+.act button{background:none;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:6px 12px;cursor:pointer;font-size:14px}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+.empty img{width:120px}
+</style>
+<style>
+.gate{position:fixed;inset:0;z-index:30;background:#1b1813;color:#f1ebde;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.gate.off{display:none}.gate img{width:170px}
+.gate h1{font:400 40px/1.05 Rye,Georgia,serif;color:var(--gold2);margin:14px 0 6px}
+.gate form{display:grid;gap:10px;width:min(320px,100%);margin-top:14px}
+.gate input{padding:13px;border-radius:12px;border:1px solid #4a4436;background:#2a261e;color:#fff;font-size:17px;text-align:center}
+.gate button{min-height:50px;border:0;border-radius:12px;background:var(--gold);color:#1b1408;font-weight:800;font-size:17px;cursor:pointer}
+.gate .err{color:#ff8a7a}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tools button{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;cursor:pointer;font-size:15px}
+</style>
+<div class="gate" id="gate">
+  <img src="vineta.png" alt="">
+  <h1>Fornas Return's</h1>
+  <p>El diario del club con el señor Fornás</p>
+  <form id="gForm">
+    <input id="gNom" placeholder="Tu nombre" maxlength="40" autocomplete="name" required>
+    <input id="gCod" placeholder="Código del club" autocomplete="off" required>
+    <button type="submit" id="gBtn">Entrar</button>
+    <p class="err" id="gErr"></p>
+  </form>
+</div>
+<main>
+  <div class="tools"><button id="inv">Invitar por WhatsApp</button><button id="rec">Actualizar</button><button id="out">Salir</button></div>
+  <div class="bar" id="chips" role="toolbar" aria-label="Filtrar por tipo"></div>
+  <input class="search" id="q" type="search" placeholder="Buscar por lugar, nombre, nota…" aria-label="Buscar">
+  <p class="note" id="mode">Conectando…</p>
+  <div id="list"></div>
+</main>
+
+<style>
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:5;background:var(--gold);color:#1b1408;border:0;border-radius:99px;padding:15px 26px;font-weight:800;font-size:17px;box-shadow:0 6px 22px rgba(0,0,0,.35);cursor:pointer;min-height:52px}
+.sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.pane{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 26px}
+.pane h2{margin:0 0 12px;font:400 26px/1.1 Rye,Georgia,serif;color:var(--gold)}
+.f{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.f input,.f select,.f textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;font-weight:400}
+.f textarea{min-height:80px;resize:vertical}
+.types{display:flex;flex-wrap:wrap;gap:6px}
+.types button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 12px;min-height:42px;cursor:pointer}
+.types button[aria-pressed=true]{color:#fff;border-color:transparent}
+.chk{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;font-size:16px}.f .chk input{width:24px;height:24px;accent-color:var(--gold)}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px}
+.thumbs div{position:relative;width:78px;height:78px}
+.thumbs img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:0;background:#000;color:#fff;cursor:pointer}
+.btns{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+.btns button{min-height:46px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btns .ok{background:var(--gold);border-color:var(--gold);color:#1b1408}
+.err{color:#c0392b;font-size:14px;min-height:1em}
+.lb{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center}
+.lb.on{display:flex}
+.lb img{max-width:96vw;max-height:88vh;border-radius:6px}
+.lb button{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#000;font-size:22px;cursor:pointer}
+</style>
+<button class="fab" id="add">+ Añadir evento</button>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+  <div class="pane">
+    <h2 id="fTitle">Nuevo evento del club</h2>
+    <form class="f" id="form">
+      <div class="row">
+        <label>Día<input type="date" id="fFecha" required></label>
+        <label>Hora<input type="time" id="fHora"></label>
+      </div>
+      <div><label style="margin-bottom:6px">Tipo de evento</label><div class="types" id="fTipos"></div></div>
+      <label>Qué hicimos<input id="fTitulo" required maxlength="120" placeholder="Almuerzo del club en el bar de la plaza"></label>
+      <label>Dónde<input id="fLugar" maxlength="120"></label>
+      <label>Del club vinieron<input id="fQuien" maxlength="200" placeholder="Pepe, Vicent, Amparo…"></label>
+      <label>Notas<textarea id="fNotas" maxlength="2000"></textarea></label>
+      <label>Frase de Fornás (sale en el bocadillo de la viñeta)<input id="fFrase" maxlength="160" placeholder="Açò ho pague jo"></label>
+      <div><label style="margin-bottom:6px">Fornás en las fotos</label><div class="types" id="fEst"></div></div>
+      <label>Fotos (Fornás se añade solo a cada una)<input type="file" id="fFotos" accept="image/*" multiple></label>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="err" id="fErr"></p>
+      <div class="btns"><button type="button" id="cancel">Cancelar</button><button class="ok" type="submit" id="save">Guardar</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="sheet" id="ask" role="dialog" aria-modal="true">
+  <div class="pane"><h2>¿Borrar evento?</h2><p>Se borrará con sus fotos del diario. No se puede deshacer.</p>
+  <div class="btns"><button type="button" id="askNo">No</button><button class="ok" type="button" id="askYes">Sí, borrar</button></div></div>
+</div>
+
+<div class="lb" id="lb"><img id="lbImg" alt=""><button id="lbX" aria-label="Cerrar">×</button></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const TIPOS=[["Almuerzo","#c47a1c"],["Comida","#b5452f"],["Cena","#6b3fa0"],["Café","#7a5532"],["Acto oficial","#1f5f8b"],["Reunión","#2d7a6a"],["Fiesta","#c2185b"],["Paseo","#4f7a28"],["Otro","#5f5a50"]];
+const COL=Object.fromEntries(TIPOS);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hoy=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmtDia=f=>{const [y,m,d]=f.split("-").map(Number);const s=new Date(y,m-1,d).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});return s[0].toUpperCase()+s.slice(1)};
+const ESTILOS=[["fig-d","Figura a la derecha"],["fig-i","Figura a la izquierda"],["med-d","Medallón a la derecha"],["med-i","Medallón a la izquierda"]];
+let estilo="fig-d";
+const cargar=src=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src});
+const FIG=cargar("figura.webp"),MED=cargar("vineta.png");
+let evs=[],filtro="Todos",sb=null,editId=null,fotos=[],tipoSel="Almuerzo",borrarId=null;
+
+function chips(){
+  const all=["Todos",...TIPOS.map(t=>t[0])];
+  $("chips").innerHTML=all.map(t=>`<button class="chip" aria-pressed="${t===filtro}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+}
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  const vis=evs.filter(e=>(filtro==="Todos"||e.tipo===filtro)&&(!q||[e.titulo,e.lugar,e.quien,e.notas,e.frase].join(" ").toLowerCase().includes(q)))
+    .sort((a,b)=>(b.fecha+(b.hora||"")).localeCompare(a.fecha+(a.hora||""))||(b.creado||0)-(a.creado||0));
+  $("nAct").textContent=evs.length;
+  $("nDias").textContent=new Set(evs.map(e=>e.fecha)).size;
+  $("nFot").textContent=evs.reduce((n,e)=>n+(e.fotos||[]).length,0);
+  if(!vis.length){$("list").innerHTML=`<div class="empty"><img src="vineta.png" alt=""><p>${evs.length?"Nada con ese filtro.":"Todavía no hay eventos. Pulsa «Añadir evento» para apuntar el primero con Fornás."}</p></div>`;return}
+  let out="",dia="";
+  for(const e of vis){
+    if(e.fecha!==dia){dia=e.fecha;out+=`<h2 class="day">${esc(fmtDia(dia))}</h2>`}
+    const meta=[e.hora,e.lugar].filter(Boolean).map(esc).join(" · ");
+    out+=`<article class="ev">
+      <div class="med"><img src="vineta.png" alt=""><span class="con">Con Fornás</span></div>
+      <div><span class="tag" style="background:${COL[e.tipo]||"#5f5a50"}">${esc(e.tipo)}</span>
+        <h3>${esc(e.titulo)}</h3>${meta?`<div class="meta">${meta}</div>`:""}
+        ${e.quien?`<div class="meta">Con: ${esc(e.quien)}</div>`:""}
+        ${e.frase?`<div class="bub">«${esc(e.frase)}»</div>`:""}
+        ${e.notas?`<p class="txt">${esc(e.notas)}</p>`:""}${e.autor?`<div class="meta">Apuntado por ${esc(e.autor)}</div>`:""}</div>
+      ${(e.fotos||[]).length?`<div class="ph">${e.fotos.map(f=>`<button data-src="${esc(f.url)}" aria-label="Ver foto"><img loading="lazy" src="${esc(f.url)}" alt=""></button>`).join("")}</div>`:""}
+      <div class="act"><button data-ed="${esc(e.id)}">Editar</button><button data-del="${esc(e.id)}">Borrar</button></div>
+    </article>`;
+  }
+  $("list").innerHTML=out;
+}
+function tiposForm(){
+  $("fTipos").innerHTML=TIPOS.map(([t,c])=>`<button type="button" data-tp="${esc(t)}" aria-pressed="${t===tipoSel}" style="${t===tipoSel?"background:"+c:""}">${esc(t)}</button>`).join("");
+}
+function thumbs(){
+  $("thumbs").innerHTML=fotos.map((f,i)=>`<div><img src="${esc(f.url)}" alt=""><button type="button" data-rm="${i}" aria-label="Quitar foto">×</button></div>`).join("");
+}
+function abrir(e){
+  editId=e?e.id:null;$("fErr").textContent="";
+  $("fTitle").textContent=e?"Editar evento":"Nuevo evento del club";
+  $("fFecha").value=e?e.fecha:hoy();$("fHora").value=e?.hora||"";
+  tipoSel=e?.tipo||"Almuerzo";
+  $("fTitulo").value=e?.titulo||"";$("fLugar").value=e?.lugar||"";$("fQuien").value=e?.quien||"";
+  $("fNotas").value=e?.notas||"";$("fFrase").value=e?.frase||"";$("fFotos").value="";
+  fotos=e?[...(e.fotos||[])]:[];
+  tiposForm();estilos();thumbs();$("sheet").classList.add("on");$("fTitulo").focus();
+}
+const cerrar=()=>$("sheet").classList.remove("on");
+
+/* reduce la foto y pone a Fornás dentro */
+async function componer(file,max=1600,q=.85){
+  const u=URL.createObjectURL(file);
+  let img;try{img=await cargar(u)}catch(e){throw new Error("No se pudo leer la foto")}finally{URL.revokeObjectURL(u)}
+  const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");
+  const W=c.width=Math.round(img.width*k),H=c.height=Math.round(img.height*k);const x=c.getContext("2d");
+  x.drawImage(img,0,0,W,H);
+  const der=estilo.endsWith("d");
+  if(estilo.startsWith("fig")){
+    const f=await FIG;let h=H*.48,w=h*f.width/f.height;if(w>W*.42){w=W*.42;h=w*f.height/f.width}
+    const px=der?W-w-W*.02:W*.02;x.save();x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=W*.015;x.drawImage(f,px,H-h,w,h);x.restore();
+  }else{
+    const m=await MED;const s=Math.min(W,H)*.3,mg=Math.min(W,H)*.03;
+    x.save();x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=s*.08;x.drawImage(m,der?W-s-mg:mg,H-s-mg,s,s);x.restore();
+  }
+  return new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(new Error("foto")),"image/jpeg",q));
+}
+function estilos(){$("fEst").innerHTML=ESTILOS.map(([v,t])=>`<button type="button" data-es="${v}" aria-pressed="${v===estilo}" style="${v===estilo?"background:var(--gold);color:#1b1408":""}">${t}</button>`).join("")}
+const aDataURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
+
+$("fFotos").addEventListener("change",async ev=>{
+  const files=[...ev.target.files];if(!files.length)return;
+  $("save").disabled=true;$("fErr").textContent="Subiendo fotos…";
+  try{
+    for(const f of files){
+      const b=await componer(f);
+      const path=hoy()+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+".jpg";
+      const {error}=await sb.storage.from("fotos").upload(path,b,{contentType:"image/jpeg"});
+      if(error)throw error;
+      fotos.push({id:path,url:sb.storage.from("fotos").getPublicUrl(path).data.publicUrl});thumbs();
+    }
+    $("fErr").textContent="";
+  }catch(e){$("fErr").textContent="No se pudo subir una foto. Revisa la conexión."}
+  $("save").disabled=false;ev.target.value="";
+});
+
+$("form").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  const id=editId||("e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const prev=evs.find(x=>x.id===id);
+  const d={id,fecha:$("fFecha").value,hora:$("fHora").value,tipo:tipoSel,titulo:$("fTitulo").value.trim(),lugar:$("fLugar").value.trim(),
+    quien:$("fQuien").value.trim(),notas:$("fNotas").value.trim(),frase:$("fFrase").value.trim(),fotos,autor:prev?.autor||nombre(),creado:prev?.creado||Date.now()};
+  if(!d.fecha||!d.titulo){$("fErr").textContent="Pon al menos el día y qué hicisteis.";return}
+  $("save").disabled=true;
+  try{
+    const {error}=await sb.from("eventos").upsert(d);if(error)throw error;
+    cerrar();await cargarEventos();
+  }catch(e){$("fErr").textContent="No se pudo guardar. Revisa la conexión y vuelve a probar."}
+  $("save").disabled=false;
+});
+
+async function borrar(id){
+  const {error}=await sb.from("eventos").delete().eq("id",id);
+  if(error){$("mode").textContent="No se pudo borrar. Vuelve a probar.";return}
+  await cargarEventos();
+}
+
+document.addEventListener("click",ev=>{
+  const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.t){filtro=t.dataset.t;chips();render()}
+  else if(t.dataset.tp){tipoSel=t.dataset.tp;tiposForm()}
+  else if(t.dataset.es){estilo=t.dataset.es;estilos()}
+  else if(t.dataset.rm!==undefined){fotos.splice(+t.dataset.rm,1);thumbs()}
+  else if(t.dataset.ed){abrir(evs.find(x=>x.id===t.dataset.ed))}
+  else if(t.dataset.del){borrarId=t.dataset.del;$("ask").classList.add("on")}
+  else if(t.dataset.src){$("lbImg").src=t.dataset.src;$("lb").classList.add("on")}
+});
+$("add").onclick=()=>abrir(null);
+$("cancel").onclick=cerrar;
+$("askNo").onclick=()=>$("ask").classList.remove("on");
+$("askYes").onclick=()=>{$("ask").classList.remove("on");borrar(borrarId)};
+$("lbX").onclick=()=>$("lb").classList.remove("on");
+$("lb").onclick=e=>{if(e.target.id==="lb")$("lb").classList.remove("on")};
+$("q").addEventListener("input",render);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){cerrar();$("lb").classList.remove("on");$("ask").classList.remove("on")}});
+
+/* conexión con la base de datos del club */
+const CFG=window.FORNAS||{};
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||"";if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(_){return ""}};
+const nombre=()=>LS("fornas-nombre");
+async function cargarEventos(){
+  const {data,error}=await sb.from("eventos").select("*");
+  if(error){$("mode").textContent="No se pudo leer el diario. Pulsa «Actualizar».";return}
+  evs=data.map(e=>({...e,fotos:e.fotos||[]}));
+  $("mode").textContent="Diario del club. Hola, "+(nombre()||"socio")+".";
+  render();
+}
+async function entrar(cod){
+  if(!CFG.url||!CFG.key||!window.supabase)throw new Error("La app aún no está configurada (falta config.js).");
+  const c=window.supabase.createClient(CFG.url,CFG.key,{global:{headers:{"x-club":cod}},auth:{persistSession:false}});
+  const {data,error}=await c.rpc("es_del_club");
+  if(error)throw new Error("No hay conexión con el diario. Prueba en un rato.");
+  if(data!==true)throw new Error("Ese código no es el del club.");
+  sb=c;LS("fornas-codigo",cod);$("gate").classList.add("off");await cargarEventos();
+}
+$("gNom").value=nombre();
+$("gForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();LS("fornas-nombre",$("gNom").value.trim());
+  $("gBtn").disabled=true;$("gErr").textContent="";
+  try{await entrar($("gCod").value.trim())}catch(e){$("gErr").textContent=e.message}
+  $("gBtn").disabled=false;
+});
+$("out").onclick=()=>{LS("fornas-codigo",null);sb=null;evs=[];render();$("gCod").value="";$("gate").classList.remove("off")};
+$("rec").onclick=()=>sb&&cargarEventos();
+$("inv").onclick=async()=>{
+  const url=location.href.split("#")[0];
+  const txt="Fornas Return's, el diario del club con el señor Fornás: "+url+" (pídeme el código para entrar). Ábrelo y añádelo a la pantalla de inicio.";
+  if(navigator.share){try{await navigator.share({title:"Fornas Return's",text:txt});return}catch(_){}}
+  location.href="https://wa.me/?text="+encodeURIComponent(txt);
+};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&sb)cargarEventos()});
+setInterval(()=>{if(!document.hidden&&sb)cargarEventos()},60000);
+
+chips();render();
+(async()=>{const c=LS("fornas-codigo");if(c&&nombre()){try{await entrar(c)}catch(e){$("gErr").textContent=e.message}}})();
+}
+</script>
+</body>
+</html>
